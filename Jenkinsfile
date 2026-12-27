@@ -6,8 +6,12 @@ pipeline {
         jdk   'JAVA_HOME'
     }
 
-    stages {
+    environment {
+        IMAGE = 'mohamedaziz2004/backend'
+        TAG   = '1.0.0'
+    }
 
+    stages {
         stage('GIT') {
             steps {
                 git branch: 'main',
@@ -54,9 +58,29 @@ pipeline {
             }
             post {
                 success {
-                    archiveArtifacts artifacts: 'target/*.jar, target/*.war',
-                                     fingerprint: true,
-                                     allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                }
+            }
+        }
+
+        stage('Build Image') {
+            steps {
+                sh 'docker build -t $IMAGE:$TAG .'
+            }
+        }
+
+        stage('Push DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub',
+                                                  usernameVariable: 'DOCKER_USER',
+                                                  passwordVariable: 'DOCKER_TOKEN')]) {
+                    sh 'echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin'
+                    sh 'docker push $IMAGE:$TAG'
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout'
                 }
             }
         }
@@ -64,17 +88,12 @@ pipeline {
 
     post {
         success {
-            echo 'Build réussi : le livrable est dans le dossier target.'
+            echo 'Build réussi : image publiée sur Docker Hub.'
         }
         failure {
             mail to: 'dhbebniya.aziz@gmail.com',
                  subject: "ÉCHEC du build : ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                 body: """Le build a échoué.
-
-Projet  : ${env.JOB_NAME}
-Build   : #${env.BUILD_NUMBER}
-Détails : ${env.BUILD_URL}console
-"""
+                 body: "Le build a échoué. Détails : ${env.BUILD_URL}console"
         }
     }
 }
