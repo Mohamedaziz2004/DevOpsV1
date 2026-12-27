@@ -26,6 +26,19 @@ pipeline {
             }
         }
 
+        stage('Analyse SonarQube') {
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.9.1.2184:sonar \
+                          -Dsonar.projectKey=devops \
+                          -Dsonar.host.url=http://192.168.33.10:9000 \
+                          -Dsonar.login=$SONAR_TOKEN
+                    '''
+                }
+            }
+        }
+
         stage('Création du livrable') {
             steps {
                 sh 'mvn package -DskipTests'
