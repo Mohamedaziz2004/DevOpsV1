@@ -6,10 +6,6 @@ pipeline {
         jdk   'JAVA_HOME'
     }
 
-    triggers {
-        pollSCM('* * * * *')
-    }
-
     stages {
 
         stage('Récupération du code (GitHub)') {
@@ -32,7 +28,7 @@ pipeline {
 
         stage('SonarQube analysis') {
             steps {
-                sh 'mvn sonar:sonar -Dsonar.projectKey=devops -Dsonar.projectName=devops -Dsonar.host.url=http://192.168.33.10:9000 -Dsonar.token=sqp_7a20c0404352d096c39ccdf582327cb39b09cf07'
+                sh 'mvn sonar:sonar -Dsonar.projectKey=devops -Dsonar.projectName=devops -Dsonar.host.url=http://192.168.33.10:9000 -Dsonar.token=TON_TOKEN'
             }
         }
 
