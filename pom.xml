@@ -137,6 +137,11 @@
                     </execution>
                 </executions>
             </plugin>
+         <plugin>
+             <groupId>org.sonarsource.scanner.maven</groupId>
+             <artifactId>sonar-maven-plugin</artifactId>
+             <version>4.4.0.2332</version>
+             </plugin>
         </plugins>
     </build>
 
