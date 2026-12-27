@@ -26,12 +26,6 @@ pipeline {
             }
         }
 
-        stage('SonarQube analysis') {
-            steps {
-                sh 'mvn sonar:sonar -Dsonar.projectKey=devops -Dsonar.projectName=devops -Dsonar.host.url=http://192.168.33.10:9000 -Dsonar.token=TON_TOKEN'
-            }
-        }
-
         stage('Création du livrable') {
             steps {
                 sh 'mvn package -DskipTests'
