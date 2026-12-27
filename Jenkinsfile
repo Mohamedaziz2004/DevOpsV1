@@ -8,16 +8,22 @@ pipeline {
 
     stages {
 
-        stage('Récupération du code (GitHub)') {
+        stage('GIT') {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/Mohamedaziz2004/DevOpsV1.git'
             }
         }
 
-        stage('Tests unitaires') {
+        stage('Build') {
             steps {
-                sh 'mvn clean test'
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('Tests') {
+            steps {
+                sh 'mvn test'
             }
             post {
                 always {
@@ -26,20 +32,23 @@ pipeline {
             }
         }
 
-        stage('Analyse SonarQube') {
+        stage('SonarQube') {
             steps {
-                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    sh '''
-                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.9.1.2184:sonar \
-                          -Dsonar.projectKey=devops \
-                          -Dsonar.host.url=http://192.168.33.10:9000 \
-                          -Dsonar.login=$SONAR_TOKEN
-                    '''
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.9.1.2184:sonar -Dsonar.projectKey=devops'
                 }
             }
         }
 
-        stage('Création du livrable') {
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Package') {
             steps {
                 sh 'mvn package -DskipTests'
             }
