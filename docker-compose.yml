@@ -1,6 +1,4 @@
-
 services:
-
   db:
     image: mysql:8.0
     container_name: mysql-db
@@ -17,12 +15,12 @@ services:
     networks:
       - devops-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-   backend:
+  backend:
     build: .
     image: backend:1.0.0
     container_name: devops-backend
@@ -45,4 +43,3 @@ volumes:
 networks:
   devops-network:
     driver: bridge
-
